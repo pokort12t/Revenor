@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171b20">
+  <title>REVENOR — Королі та Лорди</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #171b20;
+      --panel: #222931;
+      --panel2: #2b3540;
+      --text: #f3ead7;
+      --muted: #aeb7bd;
+      --gold: #d7ad62;
+      --green: #587b56;
+      --line: #46515a;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      background: radial-gradient(ellipse at top, #303a40 0, var(--bg) 58%);
+    }
+    button, input { font: inherit; }
+    .app { width: min(100%, 760px); margin: auto; padding: 18px 14px calc(28px + env(safe-area-inset-bottom)); }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+    .brand { font-size:27px; letter-spacing:4px; color:var(--gold); font-weight:bold; }
+    .subtitle { color:var(--muted); font:11px/1.4 system-ui,sans-serif; letter-spacing:2px; text-transform:uppercase; }
+    .status { border:1px solid var(--line); border-radius:999px; padding:7px 10px; color:var(--muted); font:11px system-ui,sans-serif; }
+    .hero { text-align:center; padding:22px 12px 18px; border:1px solid #5b513d; border-radius:16px; background:linear-gradient(145deg,#30352f,#20262b); box-shadow:0 12px 35px #0005; }
+    h1 { margin:0 0 8px; color:var(--gold); font-size:clamp(25px,7vw,38px); }
+    .hero p { margin:0; color:#d0c7b5; font:14px/1.5 system-ui,sans-serif; }
+    .section-title { margin:22px 2px 10px; color:var(--gold); font-size:18px; }
+    .map-wrap { overflow:hidden; border:1px solid #59645b; border-radius:15px; background:#263b43; }
+    .map { display:block; width:100%; height:auto; }
+    .region { fill:#71805d; stroke:#d5c59b; stroke-width:2.2; cursor:pointer; transition:filter .15s,fill .15s; }
+    .region:nth-child(3n) { fill:#8b805b; }
+    .region:nth-child(4n) { fill:#647d72; }
+    .region:active { filter:brightness(1.35); }
+    .region.selected { fill:#c59b4f; stroke:#fff0c5; stroke-width:4; }
+    .region.owned { fill:#8b573e; }
+    .sea-label { fill:#b8c7c3; font:italic 13px Georgia,serif; letter-spacing:2px; }
+    .map-hint { padding:9px 12px; color:var(--muted); text-align:center; font:12px system-ui,sans-serif; }
+    .panel { margin-top:14px; padding:15px; border:1px solid var(--line); border-radius:14px; background:var(--panel); }
+    .panel h2 { margin:0 0 8px; color:var(--gold); font-size:20px; }
+    .muted { color:var(--muted); font:13px/1.5 system-ui,sans-serif; }
+    .field { display:block; width:100%; margin:12px 0; padding:13px 12px; border:1px solid #56616a; border-radius:10px; outline:none; background:#151a1f; color:var(--text); font:16px system-ui,sans-serif; }
+    .primary { width:100%; border:0; border-radius:10px; padding:14px; background:linear-gradient(#e2bd77,#b88a42); color:#241d13; font-weight:bold; font-size:16px; cursor:pointer; }
+    .primary:disabled { opacity:.45; cursor:not-allowed; }
+    .resources { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+    .resource { padding:10px 5px; text-align:center; border:1px solid var(--line); border-radius:10px; background:var(--panel); font:12px system-ui,sans-serif; }
+    .resource strong { display:block; color:var(--gold); font-size:17px; margin-bottom:3px; }
+    .notice { margin-top:14px; color:#aeb7bd; text-align:center; font:11px/1.5 system-ui,sans-serif; }
+    .hidden { display:none; }
+    @media (min-width:600px) { .app { padding-top:28px; } .map-wrap { max-height:440px; } .map { max-height:440px; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div><div class="brand">REVENOR</div><div class="subtitle">Королі та Лорди</div></div>
+      <div class="status" id="connection">ДЕМО-РЕЖИМ</div>
+    </header>
+
+    <section class="hero">
+      <h1>Твоя корона чекає</h1>
+      <p>Обери вільні землі. Заснуй державу. Побудуй королівство, яке переживе століття.</p>
+    </section>
+
+    <div class="section-title">Мапа відомого світу</div>
+    <section class="map-wrap" aria-label="Ігрова мапа">
+      <svg class="map" viewBox="0 0 600 390" role="img" aria-label="Фантазійна мапа з регіонами">
+        <rect width="600" height="390" fill="#263b43"/>
+        <path d="M0 60 Q90 25 150 65 T280 50 T430 60 T600 35 L600 0 L0 0Z" fill="#314b50" opacity=".55"/>
+        <text x="300" y="365" text-anchor="middle" class="sea-label">ЗАХІДНЕ МОРЕ</text>
+        <g id="regions">
+          <path class="region" data-name="Вальден" d="M65 75 L130 48 L174 77 L163 130 L105 143 L60 116Z"/>
+          <path class="region" data-name="Ельмарк" d="M174 77 L235 58 L267 101 L244 151 L163 130Z"/>
+          <path class="region" data-name="Равенгард" d="M267 101 L330 69 L375 104 L350 158 L286 164 L244 151Z"/>
+          <path class="region" data-name="Нордвік" d="M375 104 L432 73 L488 105 L466 157 L405 171 L350 158Z"/>
+          <path class="region" data-name="Сірі Землі" d="M60 116 L105 143 L163 130 L180 191 L132 226 L70 205 L38 160Z"/>
+          <path class="region" data-name="Лорнія" d="M163 130 L244 151 L286 164 L270 221 L210 244 L180 191Z"/>
+          <path class="region" data-name="Коронні Долини" d="M286 164 L350 158 L405 171 L393 229 L326 250 L270 221Z"/>
+          <path class="region" data-name="Арден" d="M405 171 L466 157 L523 188 L500 239 L438 254 L393 229Z"/>
+          <path class="region" data-name="Південний Берег" d="M132 226 L180 191 L210 244 L196 295 L135 313 L91 273Z"/>
+          <path class="region" data-name="Морська Марка" d="M210 244 L270 221 L326 250 L314 305 L250 326 L196 295Z"/>
+          <path class="region" data-name="Тарнія" d="M326 250 L393 229 L438 254 L421 310 L354 330 L314 305Z"/>
+          <path class="region" data-name="Східні Межі" d="M438 254 L500 239 L550 270 L525 320 L461 333 L421 310Z"/>
+        </g>
+        <g fill="#e6d4a9" font-size="11" text-anchor="middle" pointer-events="none">
+          <text x="112" y="100">I</text><text x="210" y="110">II</text><text x="310" y="125">III</text>
+          <text x="430" y="120">IV</text><text x="105" y="180">V</text><text x="225" y="190">VI</text>
+          <text x="337" y="205">VII</text><text x="458" y="210">VIII</text><text x="160" y="275">IX</text>
+          <text x="260" y="285">X</text><text x="370" y="285">XI</text><text x="485" y="290">XII</text>
+        </g>
+      </svg>
+      <div class="map-hint">Натисни на регіон, щоб переглянути його</div>
+    </section>
+
+    <section class="panel" id="regionPanel">
+      <h2 id="regionName">Обери регіон</h2>
+      <p class="muted" id="regionInfo">На мапі позначено 12 земель. Спочатку вибери одну з них.</p>
+      <div id="founding" class="hidden">
+        <input class="field" id="kingdomName" maxlength="24" placeholder="Назва твоєї держави">
+        <button class="primary" id="foundButton" disabled>Заснувати державу</button>
+      </div>
+      <div id="myKingdom" class="hidden">
+        <p class="muted" id="kingdomInfo"></p>
+      </div>
+    </section>
+
+    <div class="section-title">Початкові ресурси</div>
+    <section class="resources">
+      <div class="resource"><strong>500</strong>Золото</div>
+      <div class="resource"><strong>300</strong>Їжа</div>
+      <div class="resource"><strong>200</strong>Деревина</div>
+      <div class="resource"><strong>150</strong>Камінь</div>
+      <div class="resource"><strong>100</strong>Залізо</div>
+      <div class="resource"><strong>20</strong>Коні</div>
+    </section>
+    <p class="notice">Прототип REVENOR. Дані поки зберігаються лише в цьому браузері й не синхронізуються між гравцями.</p>
+  </main>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      document.getElementById("connection").textContent = "TELEGRAM MINI APP";
+      if (tg.themeParams && tg.themeParams.bg_color) {
+        document.documentElement.style.setProperty("--bg", tg.themeParams.bg_color);
+      }
+    }
+
+    const regions = [...document.querySelectorAll(".region")];
+    const regionName = document.getElementById("regionName");
+    const regionInfo = document.getElementById("regionInfo");
+    const founding = document.getElementById("founding");
+    const kingdomName = document.getElementById("kingdomName");
+    const foundButton = document.getElementById("foundButton");
+    const myKingdom = document.getElementById("myKingdom");
+    let selected = null;
+    let owned = null;
+
+    function chooseRegion(region) {
+      if (owned) return;
+      selected = region;
+      regions.forEach(item => item.classList.toggle("selected", item === region));
+      regionName.textContent = region.dataset.name;
+      regionInfo.textContent = "Вільна земля. Тут можна заснувати нову державу.";
+      founding.classList.remove("hidden");
+      kingdomName.value = "";
+      foundButton.disabled = true;
+      myKingdom.classList.add("hidden");
+    }
+
+    regions.forEach(region => region.addEventListener("click", () => chooseRegion(region)));
+    kingdomName.addEventListener("input", () => {
+      foundButton.disabled = !kingdomName.value.trim() || !selected;
+    });
+
+    foundButton.addEventListener("click", () => {
+      if (!selected || !kingdomName.value.trim() || owned) return;
+      owned = selected;
+      owned.classList.remove("selected");
+      owned.classList.add("owned");
+      regionName.textContent = kingdomName.value.trim();
+      regionInfo.textContent = "Ти став правителем нової держави!";
+      founding.classList.add("hidden");
+      myKingdom.classList.remove("hidden");
+      document.getElementById("kingdomInfo").textContent =
+        "Столиця: " + selected.dataset.name + ". Тепер це твоя перша земля. Наступний етап — населення, будівлі та армія.";
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+    });
+  </script>
+</body>
+</html>
